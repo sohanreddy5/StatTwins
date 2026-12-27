@@ -1,0 +1,84 @@
+# StatTwins v0.1 Benchmark Configuration
+benchmark:
+  name: "StatTwins"
+  version: "0.1.0"
+  seed: 20270125
+  factors:
+    - pairing
+    - clustering
+    - sampling
+    - missingness
+    - assignment
+    - multiplicity
+  scenarios_per_factor: 8          # 6 * 8 = 48 scenarios
+  levels:
+    - L1    # explicit design prose + semantic schema + data diagnostics
+    - L2a   # neutral prose + semantic schema + data diagnostics
+    - L2b   # neutral prose + opaque schema + data diagnostics
+  invariance_variants_per_factor: 18  # 6 * 18 = 108 variants (rename, domain, paraphrase, decoy)
+
+simulations:
+  n_datasets: 2000
+  alpha: 0.05
+  seed: 20270101
+
+evaluation:
+  prompt_modes:
+    - zero_shot_json
+    - design_checklist
+  bootstrap_resamples: 5000
+  permutation_resamples: 10000
+  pilot_models:
+    - qwen2.5-7b-instruct
+    - llama-3.1-8b-instruct
+    - qwen3-8b-nothink
+    - qwen3-8b-think
+  models:
+    - id: qwen2.5-7b-instruct
+      hf_repo: mlx-community/Qwen2.5-7B-Instruct-4bit
+      family: Qwen2.5
+      params_b: 7.6
+      is_reasoning: false
+      enable_thinking: null
+      max_tokens: 900
+      temperature: 0.0
+    - id: qwen2.5-14b-instruct
+      hf_repo: mlx-community/Qwen2.5-14B-Instruct-4bit
+      family: Qwen2.5
+      params_b: 14.8
+      is_reasoning: false
+      enable_thinking: null
+      max_tokens: 900
+      temperature: 0.0
+    - id: llama-3.1-8b-instruct
+      hf_repo: mlx-community/Meta-Llama-3.1-8B-Instruct-4bit
+      family: Llama-3.1
+      params_b: 8.0
+      is_reasoning: false
+      enable_thinking: null
+      max_tokens: 900
+      temperature: 0.0
+    - id: qwen3-8b-nothink
+      hf_repo: mlx-community/Qwen3-8B-4bit
+      family: Qwen3
+      params_b: 8.2
+      is_reasoning: false
+      enable_thinking: false
+      max_tokens: 900
+      temperature: 0.0
+    - id: qwen3-8b-think
+      hf_repo: mlx-community/Qwen3-8B-4bit
+      family: Qwen3
+      params_b: 8.2
+      is_reasoning: true
+      enable_thinking: true
+      max_tokens: 2048
+      temperature: 0.0
+    - id: deepseek-r1-qwen-7b
+      hf_repo: mlx-community/DeepSeek-R1-Distill-Qwen-7B-4bit
+      family: DeepSeek-R1-Distill
+      params_b: 7.6
+      is_reasoning: true
+      enable_thinking: null
+      max_tokens: 2048
+      temperature: 0.0

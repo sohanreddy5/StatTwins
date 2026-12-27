@@ -1,0 +1,89 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "cr": "http://mlcommons.org/croissant/",
+    "dct": "http://purl.org/dc/terms/"
+  },
+  "@type": "Dataset",
+  "name": "StatTwins",
+  "description": "A metamorphic, simulation-validated benchmark of paired statistical analysis tasks testing whether LLMs adapt analysis plans when exactly one design fact changes on a shared data-generating process, across explicit (L1), semantic-schema (L2a), and opaque-schema (L2b) information levels.",
+  "version": "0.1.0",
+  "license": "https://opensource.org/licenses/MIT",
+  "keywords": [
+    "statistical reasoning",
+    "LLM evaluation",
+    "metamorphic testing",
+    "experimental design",
+    "benchmark"
+  ],
+  "creator": {
+    "@type": "Person",
+    "name": "Anonymous (Double-Blind Submission)"
+  },
+  "datePublished": "2026-12-20",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "instances_core",
+      "name": "instances_core.jsonl",
+      "encodingFormat": "application/jsonl",
+      "description": "288 core twin instances (48 scenarios x 2 twins x 3 levels)."
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "instances_invariance",
+      "name": "instances_invariance.jsonl",
+      "encodingFormat": "application/jsonl",
+      "description": "108 invariance and decoy-phrasing variants."
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "core_records",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "name": "instance_id",
+          "dataType": "sc:Text"
+        },
+        {
+          "@type": "cr:Field",
+          "name": "scenario_id",
+          "dataType": "sc:Text"
+        },
+        {
+          "@type": "cr:Field",
+          "name": "factor",
+          "dataType": "sc:Text"
+        },
+        {
+          "@type": "cr:Field",
+          "name": "twin",
+          "dataType": "sc:Text"
+        },
+        {
+          "@type": "cr:Field",
+          "name": "level",
+          "dataType": "sc:Text"
+        },
+        {
+          "@type": "cr:Field",
+          "name": "study_description",
+          "dataType": "sc:Text"
+        },
+        {
+          "@type": "cr:Field",
+          "name": "data_diagnostics",
+          "dataType": "sc:Text"
+        },
+        {
+          "@type": "cr:Field",
+          "name": "gold",
+          "dataType": "sc:Text"
+        }
+      ]
+    }
+  ]
+}

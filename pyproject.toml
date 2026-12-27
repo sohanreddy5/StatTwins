@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stattwins"
+version = "0.1.0"
+description = "StatTwins: A Metamorphic, Simulation-Validated Benchmark for Statistical Design Reasoning in LLMs"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "pandas>=2.1",
+    "statsmodels>=0.14",
+    "scikit-learn>=1.4",
+    "matplotlib>=3.8",
+    "pydantic>=2.6",
+    "pyyaml>=6.0",
+    "pytest>=8.0",
+]
+
+[project.optional-dependencies]
+mlx = ["mlx>=0.20", "mlx-lm>=0.22", "huggingface-hub>=0.25"]
+api = ["openai>=1.40", "anthropic>=0.34", "google-genai>=0.3"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

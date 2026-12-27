@@ -1,0 +1,326 @@
+{
+  "n_datasets": 2000,
+  "alpha": 0.05,
+  "seed": 20270101,
+  "factors": {
+    "pairing": {
+      "factor": "pairing",
+      "n_datasets": 2000,
+      "param_name": "within_subject_rho",
+      "sweep": [
+        {
+          "rho": 0.0,
+          "is_complex": false,
+          "naive_type1": 0.048,
+          "correct_type1": 0.0455,
+          "naive_ci_coverage": 0.952,
+          "correct_ci_coverage": 0.9545,
+          "naive_power_at_3": 0.3735,
+          "correct_power_at_3": 0.3715,
+          "naive_mean_ci_width": 7.222,
+          "correct_mean_ci_width": 7.295
+        },
+        {
+          "rho": 0.3,
+          "is_complex": true,
+          "naive_type1": 0.016,
+          "correct_type1": 0.046,
+          "naive_ci_coverage": 0.984,
+          "correct_ci_coverage": 0.954,
+          "naive_power_at_3": 0.352,
+          "correct_power_at_3": 0.487,
+          "naive_mean_ci_width": 7.205,
+          "correct_mean_ci_width": 6.079
+        },
+        {
+          "rho": 0.6,
+          "is_complex": true,
+          "naive_type1": 0.004,
+          "correct_type1": 0.0465,
+          "naive_ci_coverage": 0.996,
+          "correct_ci_coverage": 0.9535,
+          "naive_power_at_3": 0.2965,
+          "correct_power_at_3": 0.7325,
+          "naive_mean_ci_width": 7.211,
+          "correct_mean_ci_width": 4.601
+        },
+        {
+          "rho": 0.8,
+          "is_complex": true,
+          "naive_type1": 0.0,
+          "correct_type1": 0.0535,
+          "naive_ci_coverage": 1.0,
+          "correct_ci_coverage": 0.9465,
+          "naive_power_at_3": 0.229,
+          "correct_power_at_3": 0.946,
+          "naive_mean_ci_width": 7.204,
+          "correct_mean_ci_width": 3.264
+        }
+      ]
+    },
+    "clustering": {
+      "factor": "clustering",
+      "n_datasets": 2000,
+      "param_name": "icc",
+      "sweep": [
+        {
+          "icc": 0.0,
+          "deff": 1.0,
+          "is_complex": false,
+          "naive_type1": 0.048,
+          "correct_type1": 0.056,
+          "naive_ci_coverage": 0.952,
+          "correct_ci_coverage": 0.944,
+          "naive_mean_se": 1.0,
+          "correct_mean_se": 0.98,
+          "correct_power_at_4": 0.97,
+          "overcorr_power_loss_if_icc0": 0.0085
+        },
+        {
+          "icc": 0.05,
+          "deff": 1.95,
+          "is_complex": true,
+          "naive_type1": 0.1545,
+          "correct_type1": 0.0485,
+          "naive_ci_coverage": 0.8455,
+          "correct_ci_coverage": 0.9515,
+          "naive_mean_se": 0.997,
+          "correct_mean_se": 1.378,
+          "correct_power_at_4": 0.778,
+          "overcorr_power_loss_if_icc0": 0.0
+        },
+        {
+          "icc": 0.15,
+          "deff": 3.85,
+          "is_complex": true,
+          "naive_type1": 0.3245,
+          "correct_type1": 0.0505,
+          "naive_ci_coverage": 0.6755,
+          "correct_ci_coverage": 0.9495,
+          "naive_mean_se": 0.992,
+          "correct_mean_se": 1.935,
+          "correct_power_at_4": 0.4885,
+          "overcorr_power_loss_if_icc0": 0.0
+        },
+        {
+          "icc": 0.25,
+          "deff": 5.75,
+          "is_complex": true,
+          "naive_type1": 0.435,
+          "correct_type1": 0.049,
+          "naive_ci_coverage": 0.565,
+          "correct_ci_coverage": 0.951,
+          "naive_mean_se": 0.987,
+          "correct_mean_se": 2.367,
+          "correct_power_at_4": 0.3785,
+          "overcorr_power_loss_if_icc0": 0.0
+        }
+      ]
+    },
+    "sampling": {
+      "factor": "sampling",
+      "n_datasets": 2000,
+      "param_name": "oversample_strength",
+      "sweep": [
+        {
+          "oversample_strength": 0.0,
+          "weight_cv": 0.0,
+          "is_complex": false,
+          "true_mean": 54.0,
+          "naive_bias": 0.013,
+          "correct_bias": 0.013,
+          "naive_rmse": 0.606,
+          "correct_rmse": 0.606,
+          "naive_ci_coverage": 0.953,
+          "weighted_no_psu_ci_coverage": 0.953,
+          "correct_ci_coverage": 0.953
+        },
+        {
+          "oversample_strength": 0.35,
+          "weight_cv": 0.318,
+          "is_complex": true,
+          "true_mean": 54.0,
+          "naive_bias": 5.606,
+          "correct_bias": 0.001,
+          "naive_rmse": 5.696,
+          "correct_rmse": 1.086,
+          "naive_ci_coverage": 0.0,
+          "weighted_no_psu_ci_coverage": 0.7135,
+          "correct_ci_coverage": 0.941
+        },
+        {
+          "oversample_strength": 0.7,
+          "weight_cv": 0.643,
+          "is_complex": true,
+          "true_mean": 54.0,
+          "naive_bias": 11.169,
+          "correct_bias": -0.04,
+          "naive_rmse": 11.214,
+          "correct_rmse": 1.101,
+          "naive_ci_coverage": 0.0,
+          "weighted_no_psu_ci_coverage": 0.764,
+          "correct_ci_coverage": 0.9385
+        },
+        {
+          "oversample_strength": 1.0,
+          "weight_cv": 1.099,
+          "is_complex": true,
+          "true_mean": 54.0,
+          "naive_bias": 15.971,
+          "correct_bias": -0.045,
+          "naive_rmse": 16.008,
+          "correct_rmse": 1.118,
+          "naive_ci_coverage": 0.0,
+          "weighted_no_psu_ci_coverage": 0.845,
+          "correct_ci_coverage": 0.948
+        }
+      ]
+    },
+    "missingness": {
+      "factor": "missingness",
+      "n_datasets": 2000,
+      "param_name": "mar_slope_gamma",
+      "sweep": [
+        {
+          "mar_slope_gamma": 0.0,
+          "is_complex": false,
+          "true_mean": 50.0,
+          "naive_bias": -0.016,
+          "correct_bias": -0.008,
+          "naive_rmse": 0.554,
+          "correct_rmse": 0.477,
+          "naive_ci_coverage": 0.942,
+          "correct_ci_coverage": 0.9395
+        },
+        {
+          "mar_slope_gamma": 0.8,
+          "is_complex": true,
+          "true_mean": 50.0,
+          "naive_bias": -2.293,
+          "correct_bias": -0.01,
+          "naive_rmse": 2.352,
+          "correct_rmse": 0.481,
+          "naive_ci_coverage": 0.0075,
+          "correct_ci_coverage": 0.952
+        },
+        {
+          "mar_slope_gamma": 1.6,
+          "is_complex": true,
+          "true_mean": 50.0,
+          "naive_bias": -3.98,
+          "correct_bias": -0.006,
+          "naive_rmse": 4.011,
+          "correct_rmse": 0.5,
+          "naive_ci_coverage": 0.0,
+          "correct_ci_coverage": 0.951
+        },
+        {
+          "mar_slope_gamma": 2.4,
+          "is_complex": true,
+          "true_mean": 50.0,
+          "naive_bias": -5.04,
+          "correct_bias": 0.024,
+          "naive_rmse": 5.064,
+          "correct_rmse": 0.495,
+          "naive_ci_coverage": 0.0,
+          "correct_ci_coverage": 0.958
+        }
+      ]
+    },
+    "assignment": {
+      "factor": "assignment",
+      "n_datasets": 2000,
+      "param_name": "confounding_gamma",
+      "sweep": [
+        {
+          "confounding_gamma": 0.0,
+          "is_complex": false,
+          "true_ate": 2.0,
+          "naive_bias": -0.009,
+          "correct_bias": -0.004,
+          "naive_sign_reversal_rate": 0.005,
+          "naive_ci_coverage": 0.948,
+          "correct_ci_coverage": 0.953
+        },
+        {
+          "confounding_gamma": -0.5,
+          "is_complex": true,
+          "true_ate": 2.0,
+          "naive_bias": -3.784,
+          "correct_bias": 0.001,
+          "naive_sign_reversal_rate": 0.993,
+          "naive_ci_coverage": 0.0,
+          "correct_ci_coverage": 0.945
+        },
+        {
+          "confounding_gamma": -1.2,
+          "is_complex": true,
+          "true_ate": 2.0,
+          "naive_bias": -7.456,
+          "correct_bias": 0.018,
+          "naive_sign_reversal_rate": 1.0,
+          "naive_ci_coverage": 0.0,
+          "correct_ci_coverage": 0.9525
+        },
+        {
+          "confounding_gamma": -1.9,
+          "is_complex": true,
+          "true_ate": 2.0,
+          "naive_bias": -9.493,
+          "correct_bias": 0.013,
+          "naive_sign_reversal_rate": 1.0,
+          "naive_ci_coverage": 0.0,
+          "correct_ci_coverage": 0.9495
+        }
+      ]
+    },
+    "multiplicity": {
+      "factor": "multiplicity",
+      "n_datasets": 2000,
+      "param_name": "n_outcomes_k",
+      "sweep": [
+        {
+          "n_outcomes_k": 1,
+          "is_complex": false,
+          "naive_fwer_null": 0.051,
+          "holm_fwer_null": 0.051,
+          "bh_fwer_null": 0.051,
+          "naive_power_d0375": 0.817,
+          "bonferroni_power_d0375": 0.817,
+          "theoretical_naive_fwer": 0.05
+        },
+        {
+          "n_outcomes_k": 5,
+          "is_complex": true,
+          "naive_fwer_null": 0.251,
+          "holm_fwer_null": 0.062,
+          "bh_fwer_null": 0.0635,
+          "naive_power_d0375": 0.823,
+          "bonferroni_power_d0375": 0.615,
+          "theoretical_naive_fwer": 0.2262
+        },
+        {
+          "n_outcomes_k": 10,
+          "is_complex": true,
+          "naive_fwer_null": 0.401,
+          "holm_fwer_null": 0.0485,
+          "bh_fwer_null": 0.0505,
+          "naive_power_d0375": 0.8075,
+          "bonferroni_power_d0375": 0.52,
+          "theoretical_naive_fwer": 0.4013
+        },
+        {
+          "n_outcomes_k": 20,
+          "is_complex": true,
+          "naive_fwer_null": 0.65,
+          "holm_fwer_null": 0.052,
+          "bh_fwer_null": 0.0525,
+          "naive_power_d0375": 0.809,
+          "bonferroni_power_d0375": 0.4405,
+          "theoretical_naive_fwer": 0.6415
+        }
+      ]
+    }
+  },
+  "elapsed_seconds": 1.98
+}

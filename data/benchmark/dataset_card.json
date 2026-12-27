@@ -1,0 +1,31 @@
+{
+  "name": "StatTwins",
+  "version": "0.1.0",
+  "license": "MIT",
+  "synthetic_only": true,
+  "pii_present": false,
+  "n_factors": 6,
+  "factors": [
+    "pairing",
+    "clustering",
+    "sampling",
+    "missingness",
+    "assignment",
+    "multiplicity"
+  ],
+  "n_scenarios": 48,
+  "n_core_instances": 288,
+  "n_invariance_variants": 108,
+  "n_total_instances": 396,
+  "levels": [
+    "L1",
+    "L2a",
+    "L2b"
+  ],
+  "variant_types": [
+    "rename",
+    "domain_reskin",
+    "paraphrase",
+    "decoy_simple"
+  ]
+}

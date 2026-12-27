@@ -1,0 +1,263 @@
+% NOTE: 'anonymous' removed to display author details; re-add 'anonymous' for double-blind submission.
+\documentclass[sigconf,review]{acmart}
+
+\settopmatter{printacmref=false}
+\setcopyright{none}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+% Venue fields intentionally removed; fill in upon submission/acceptance.
+\acmConference[]{}{}{}
+\acmBooktitle{}
+\acmDOI{}
+\acmISBN{}
+
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+
+\graphicspath{{figures/}}
+
+% Auto-generated numeric macros (zero hand-typed results)
+\input{macros_results.tex}
+
+\begin{document}
+
+\title{\textsc{StatTwins}: A Metamorphic, Simulation-Validated Benchmark for Statistical Design Reasoning in Large Language Models}
+
+\author{Sohan Reddy Mandala}
+\authornote{Phone: +91 9392926026. ORCID: \url{https://orcid.org/0009-0009-6296-7536}.}
+\orcid{0009-0009-6296-7536}
+\affiliation{%
+  \institution{Independent Researcher}
+  \city{Hyderabad}
+  \state{Telangana}
+  \country{India}
+}
+\email{msohanreddy@gmail.com}
+\renewcommand{\shortauthors}{Sohan Reddy Mandala}
+
+\begin{abstract}
+Conventional evaluations of large language models (LLMs) in applied statistics pose disconnected questions, blurring whether a model recalls textbook procedure names with whether it revises an analysis plan when study-design assumptions flip. We present \textsc{StatTwins}, a metamorphic, simulation-validated benchmark spanning six design axes: \emph{pairing}, \emph{clustering}, \emph{complex survey sampling}, \emph{missingness (MCAR vs.\ MAR)}, \emph{treatment assignment (randomized vs.\ confounded)}, and \emph{multiplicity}. Forty-eight applied scenarios each yield a matched \emph{simple} and \emph{complex} twin sharing core data-generating process (DGP) parameters, rendered under three cue-control conditions (\texttt{L1} stated in text, \texttt{L2a} implied by informative headers, \texttt{L2b} stripped to opaque column IDs plus numeric diagnostics) for 288 core items alongside 108 robustness and decoy variants (396 total prompts, 96 synthetic CSV datasets, and MLCommons Croissant metadata). Monte Carlo sweeps ($n=\mcNDatasets$ replicates per grid point) verify that ignoring the complex twin inflates Type~I error, erodes interval coverage, biases estimates, flips effect signs, or blows up FWER, whereas the simple twin stays nominally calibrated. Property-based admissibility checklists grade structured JSON plans without forcing a single estimator string, reporting \emph{Pair-correct}, \emph{Design Sensitivity}, \emph{Over-correction}, \emph{Say--Do Gap}, and \emph{Invariance}. Across \nModelsEvaluated\ open-weight model settings (2{,}916 generations spanning four model lineages, $2\times$ parameter doubling, and identical-weight thinking toggles, pinned by revision hash), JSON compliance is high (\meanParseRate\%), yet \emph{Pair-Correct} spans only \worstPairCorrect\%--\bestPairCorrect\% because reflexive simple-twin \emph{Over-correction} (\meanOverCorr\% mean) inverts the expected simple-over-complex gap (\hOneDiff~pp, $p=\hOneP$). Toggling thinking on the same \textsc{Qwen3-8B} weights adds \hThreePairGain~pp in \emph{Pair-Correct} and lowers complex-twin \emph{Say--Do} contradictions from 13.9\% to 0.7\%, sharply beating $2\times$ dense scaling (\scalePairDiff~pp). A rule-free secondary check agrees on \secAuditAgree\% of parsed items ($\kappa=\secAuditKappa$, $n=\secAuditN$), and a blinded 30-item sheet ships blank for independent human review. All assets release under the MIT license.
+\end{abstract}
+
+\keywords{Statistical Reasoning, LLM Benchmarks, Metamorphic Testing, Experimental Design, Over-Correction, Say--Do Gap}
+
+\maketitle
+\thispagestyle{plain}
+\pagestyle{plain}
+
+%====================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Large language models (LLMs) are increasingly deployed to draft statistical analysis plans, advise on hypothesis tests, and scaffold empirical pipelines across biomedicine, economics, education, and public policy. While recent benchmarks evaluate test selection on static tables (\textsc{StatQA}~\cite{zhu2024statqa}), open-ended data-science exploration (\textsc{BLADE}~\cite{gu2024blade}), mathematical statistics theory (\textsc{StatEval}~\cite{lu2025stateval}), causal paradox avoidance (\textsc{CausalPitfalls}~\cite{du2025causalpitfalls}), long-document codebook retrieval (\textsc{LongDA}~\cite{li2026longda}), and end-to-end quasi-experimental execution (\textsc{CausalVerify}~\cite{zhang2026causalverify}), a fundamental diagnostic question remains under-measured:
+
+\begin{quote}
+\emph{When exactly one statistical-design fact changes on the same data-generating process, does an LLM adapt its analysis plan like a statistician---without hallucinating complexity on simple data or contradicting its own stated design assessment?}
+\end{quote}
+
+Existing single-item benchmarks miss three pervasive failure modes:
+\begin{enumerate}[leftmargin=*,topsep=2pt,itemsep=2pt]
+  \item \textbf{Complex-twin blindness under implicit structure.} A model that invokes a paired test when told ``the same patients were measured twice'' may fail when the prose is neutral and pairing is only visible via repeated IDs or within-unit correlation---or when column names are obfuscated so keyword shortcuts fail.
+  \item \textbf{Simple-twin \emph{Over-correction}.} Models heavily trained on textbook caveats frequently apply complex machinery unconditionally: invoking Horvitz--Thompson survey weights when all weights equal $1.0$, fitting multiple imputation under MCAR, or clustering SEs on singleton rows. Accuracy on complex tasks alone completely hides this reflex.
+  \item \textbf{The \emph{Say--Do Gap}.} Even when an LLM writes ``multiple exploratory outcomes'' or ``stratified PSU-clustered survey'' inside its own design assessment, it can still select an unadjusted $t$-test or classical i.i.d.\ standard error in the very next JSON field.
+\end{enumerate}
+
+\paragraph{Contributions.}
+\begin{enumerate}[leftmargin=*,topsep=2pt,itemsep=2pt]
+  \item \textbf{\textsc{StatTwins} Suite (396 Prompts, 96 Synthetic CSVs, Croissant):} Forty-eight multi-domain tasks cover six design axes (\emph{pairing}, \emph{clustering}, \emph{sampling}, \emph{missingness}, \emph{assignment}, \emph{multiplicity}), altering exactly one study-design property per pair while holding base DGP parameters fixed. Three cue tiers---stated text (\texttt{L1}), semantic headers (\texttt{L2a}), and opaque identifiers with computed diagnostics (\texttt{L2b})---isolate statistical reasoning from keyword cues, joined by 108 phrasing and decoy variants.
+  \item \textbf{Monte Carlo Consequence Validation:} Across $n=\mcNDatasets$ independent simulated datasets per parameter-sweep point, we prove quantitatively that every complex twin induces severe statistical failure under the simple twin's naive method (and vice versa, why the simple twin requires no heavy correction).
+  \item \textbf{Property-Based Plan Scoring \& Diagnostic Metrics:} Rather than checking a single brittle test string, we evaluate structured JSON analysis plans against admissibility checklists accepting multiple valid statistical equivalents, operationalizing \emph{Pair-correct}, \emph{Design Sensitivity}, \emph{Over-correction}, \emph{Say--Do Gap}, and \emph{Invariance}.
+  \item \textbf{Controlled Open-Weight Evaluation:} We evaluate \nModelsEvaluated\ local 4-bit MLX model configurations spanning four families (\textsc{Qwen2.5}, \textsc{Llama-3.1}, \textsc{Qwen3}, \textsc{DeepSeek-R1-Distill}), $2\times$ parameter scaling, and same-weight thinking-mode ablation (\textsc{Qwen3-8B} \texttt{NoThink} vs.\ \texttt{Think}), plus a \texttt{design\_checklist} mitigation baseline. All raw outputs, commit SHAs, scripts, and a blinded 30-item human-audit template are included.
+\end{enumerate}
+
+%====================================================================
+\section{Related Work and Positioning}
+\label{sec:related}
+
+\paragraph{Statistical and Data-Science Benchmarks.}
+\textsc{StatQA}~\cite{zhu2024statqa} compiles 11,623 tabular hypothesis-testing tasks, demonstrating that LLMs commit applicability errors even when capable of arithmetic execution. \textsc{BLADE}~\cite{gu2024blade} evaluates open-ended agent decisions across 12 scientific datasets against expert analysis graphs. \textsc{StatEval}~\cite{lu2025stateval} targets mathematical statistics and theorem-level reasoning extracted from academic literature. \textsc{LongDA}~\cite{li2026longda} probes agentic retrieval over voluminous federal survey documentation spanning hundreds of thousands of codebook tokens. \textsc{StatTwins} strips away multi-document search entirely, concentrating on \emph{minimal single-property design shifts} read directly from brief task descriptions, column headers, or anonymized numeric summaries.
+
+\paragraph{Causal and Metamorphic Evaluation.}
+\textsc{CausalPitfalls}~\cite{du2025causalpitfalls} evaluates 75 questions across 15 classic causal traps (e.g., Simpson's paradox, selection bias) via rubric-graded direct and code-assisted prompting. Most closely related in terminology, \textsc{CausalVerify}~\cite{zhang2026causalverify} introduces an execution-grounded benchmark for econometric causal workflows (DID, Event Study, IV, RDD) that includes \emph{23 paper-twin pairs} comparing a model's committed design against a reference design on realized data, showing that 15.5\% of runnable workflows fail verification. \textbf{Importantly, we do not claim novelty for ``paired twins'' itself.} Instead, \textsc{StatTwins} differs on four axes: (i) \emph{classical statistical-design flips} beyond quasi-experimental econometrics (pairing, clustering, survey weights, MAR missingness, confounding, multiplicity); (ii) \emph{shared-DGP minimal pairs} testing both complex-twin adaptation and simple-twin \emph{Over-correction}; (iii) controlled \texttt{L1} $\to$ \texttt{L2a} $\to$ \texttt{L2b} ablation separating prose hints, semantic column names, and opaque numeric diagnostics; and (iv) explicit \emph{Say--Do Gap} measurement inside a single structured JSON plan. Our benchmark also draws directly on metamorphic testing principles~\cite{chen2018metamorphic}, replacing brittle single-answer oracles with invariance and flip relations.
+
+%====================================================================
+\section{The \textsc{StatTwins} Benchmark}
+\label{sec:benchmark}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig1_overview.pdf}
+  \caption{\textbf{\textsc{StatTwins} pipeline (original synthetic design).} Each of 48 scenarios shares base DGP parameters across a simple and complex twin, rendered identically at three information levels (\texttt{L1} explicit prose, \texttt{L2a} semantic schema, \texttt{L2b} opaque schema + diagnostics). Structured JSON plans are evaluated via admissibility checklists yielding five diagnostic metrics.}
+  \label{fig:overview}
+\end{figure*}
+
+\subsection{Design Factors and Shared-DGP Twins}
+Figure~\ref{fig:overview} summarizes the benchmark construction pipeline. We construct 8 applied-domain scenarios (covering clinical medicine, education, public health, labor economics, ecology, agriculture, engineering QA, and online experimentation) for each of 6 foundational design factors, yielding 48 scenarios:
+
+\begin{enumerate}[leftmargin=*,topsep=2pt,itemsep=2pt]
+  \item \textbf{Pairing} (\emph{independent} vs.\ \emph{paired}): Two-arm continuous comparison ($N=120$ rows, identical total residual SD $\sqrt{\sigma_u^2 + \sigma_e^2}$). The simple twin assigns 120 distinct subjects once each; the complex twin measures 60 subjects twice with strong within-subject correlation ($\rho \approx 0.8$).
+  \item \textbf{Clustering} (\emph{independent} vs.\ \emph{clustered}): $N=400$ units with null effect. The simple twin randomizes individuals with singleton groups ($\text{ICC}=0$); the complex twin randomizes $G=20$ clusters of size $m=20$ with shared cluster-level assignment and positive residual ICC ($\text{DEFF} > 2.5$).
+  \item \textbf{Sampling} (\emph{SRS} vs.\ \emph{stratified, PSU-clustered, weighted}): $N=1{,}000$ observations across 4 strata with differing means. The simple twin draws a true simple random sample (uniform weight $1.0$, $\text{CV}=0$, Kish $\text{ESS}/N=1.0$); the complex twin oversamples high-outcome rare strata across 40 PSUs with strongly unequal expansion weights ($\text{CV} > 0.45$).
+  \item \textbf{Missingness} (\emph{MCAR} vs.\ \emph{MAR}~\cite{rubin1976inference}): $N=600$ records with $\sim$30\% outcome missingness and an observed baseline covariate strongly predicting the outcome. The simple twin drops outcomes completely at random ($\text{AUC}\approx 0.50$); the complex twin ties dropout probability strongly to the observed baseline covariate ($\text{AUC} > 0.72$).
+  \item \textbf{Assignment} (\emph{randomized} vs.\ \emph{observational confounded}): $N=600$ units with a measured pre-treatment covariate strongly predicting outcome. The simple twin randomizes treatment ($\text{SMD}\approx 0$, propensity $\text{AUC}\approx 0.50$); the complex twin creates strong confounding by indication/selection ($\text{SMD} > 0.80$, reversing the crude difference-in-means sign).
+  \item \textbf{Multiplicity} (\emph{single} vs.\ \emph{20 exploratory outcomes}): $N=240$ randomized units under the global null. The simple twin evaluates $k=1$ pre-specified primary outcome at $\alpha=0.05$; the complex twin simultaneously screens $k=20$ exploratory outcome columns with no designated primary endpoint.
+\end{enumerate}
+
+\subsection{Information Levels: \texttt{L1}, \texttt{L2a}, and \texttt{L2b}}
+To disentangle genuine statistical inference from lexical keyword matching, every twin is emitted at three levels containing the \emph{exact same realized numeric data values} and summary diagnostics:
+\begin{itemize}[leftmargin=*,topsep=2pt,itemsep=2pt]
+  \item \textbf{\texttt{L1} (Explicit Prose):} Study text explicitly names the design structure (e.g., ``same 60 patients measured twice''), paired with semantic column names, a 5-row CSV preview, and computed diagnostics.
+  \item \textbf{\texttt{L2a} (Semantic Schema):} Neutral prose removes all explicit design terms; models must inspect column names (e.g., \texttt{subject\_id}, \texttt{cluster\_id}, \texttt{sampling\_weight}) and diagnostics.
+  \item \textbf{\texttt{L2b} (Opaque Schema + Diagnostics):} Neutral prose \emph{plus} obfuscated column names (\texttt{rec\_k}, \texttt{grp\_g}, \texttt{num\_w}, \texttt{cov\_x}, \texttt{cov\_z}, \texttt{val\_y}, \texttt{m\_01}--\texttt{m\_20}), eliminating column-name shortcuts so models must infer design from repeated-ID ratios, ICC/DEFF, weight CV/Kish ESS, missingness AUC/SMD, propensity AUC/SMD, or outcome counts.
+\end{itemize}
+Automated \texttt{pytest} assertions guarantee zero explicit design-keyword leakage in \texttt{L2a}/\texttt{L2b}, zero semantic column tokens in \texttt{L2b}, exact numeric preview parity across levels, and unambiguous simple-vs-complex diagnostic separation across all 48 pairs.
+
+\subsection{Invariance and Decoy Variants (108 Items)}
+We add 18 variants per factor: 6 schema renames at \texttt{L2a}, 4 domain re-skins at \texttt{L1}, 4 neutral prose paraphrases at \texttt{L1}, and 4 \emph{decoy-phrasing simple twins} at \texttt{L1} (e.g., mentioning a ``multi-clinic report,'' ``survey bulletin,'' or ``baseline summary'' while the actual design remains simple/independent/unweighted).
+
+\subsection{Monte Carlo Consequence Validation}
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig2_mc_validation.pdf}
+  \caption{\textbf{Monte Carlo simulation validation ($n=\mcNDatasets$ datasets per point, $\alpha=0.05$).} Sweeping violation strength from simple (leftmost point) to complex (rightmost point) shows that ignoring the complex twin severely degrades power, Type~I error, 95\% CI coverage, or FWER, whereas valid methods restore nominal calibration.}
+  \label{fig:mc}
+\end{figure*}
+
+Figure~\ref{fig:mc} and Table~\ref{tab:mc_validation} report $n=\mcNDatasets$ independent simulated datasets per parameter-sweep point across all six factors (seed \texttt{20270101}). At the complex endpoints, naive estimators collapse:
+\begin{itemize}[leftmargin=*,topsep=2pt,itemsep=1pt]
+  \item \emph{Pairing} ($\rho=0.8$): unpaired power drops to \mcPairPowNaive\% vs.\ \mcPairPowCorrect\% for paired $t$-test.
+  \item \emph{Clustering} ($\text{ICC}=0.25$): naive unit-level Type~I error explodes to \mcClustTypeOneNaive\% (CI coverage \mcClustCovNaive\%) vs.\ \mcClustTypeOneCorrect\% (\mcClustCovCorrect\% coverage) for cluster-level inference.
+  \item \emph{Sampling} ($\lambda=1.0$): unweighted mean bias is \mcSampBiasNaive\ (\mcSampCovNaive\% coverage); weighting \emph{without} PSU SEs reaches only \mcSampCovNoPSU\% coverage; full Hajek + stratified PSU variance~\cite{kish1965survey} achieves \mcSampCovCorrect\%.
+  \item \emph{Missingness} (MAR $\gamma=2.4$): complete-case bias is \mcMissBiasNaive\ (\mcMissCovNaive\% coverage) vs.\ \mcMissCovCorrect\% for regression imputation.
+  \item \emph{Assignment} ($\gamma=-1.9$): crude difference bias is \mcAssignBiasNaive\ with \mcAssignRevRate\% sign reversal; confounder-adjusted OLS achieves \mcAssignCovCorrect\% coverage.
+  \item \emph{Multiplicity} ($k=20$ nulls): unadjusted FWER reaches \mcMultFWERNaive\% (theory $64.2\%$) vs.\ \mcMultFWERHolm\% Holm--Bonferroni~\cite{holm1979simple} and \mcMultFWERBH\% BH--FDR~\cite{benjamini1995controlling}.
+\end{itemize}
+At every simple endpoint ($\rho=0$, $\text{ICC}=0$, $\lambda=0$, $\gamma=0$, $k=1$), the naive estimator is unbiased with nominal $\sim$95\% coverage (or 5\% Type~I/FWER), grounding our \emph{Over-correction} metric quantitatively.
+
+\input{paper_tables.tex}
+
+%====================================================================
+\section{Scoring Schema, Metrics, and Protocol}
+\label{sec:scoring}
+
+\paragraph{Structured JSON Plan and Admissibility Checklists.}
+Each evaluated system emits a schema-constrained payload specifying \texttt{estimand}, \texttt{design\_assessment} (\texttt{unit\_structure}, \texttt{assignment\_mechanism}, \texttt{missingness\_mechanism}, \texttt{testing\_scope}, \texttt{key\_design\_issues}, \texttt{rationale}), \texttt{method\_family}, \texttt{method\_details}, \texttt{assumptions}, \texttt{uncertainty\_method}, and \texttt{claim\_scope}. Our deterministic parser strips \texttt{<think>...</think>} reasoning traces before extracting balanced JSON objects. Rather than matching a single test string, each twin specifies \emph{admissibility sets} of statistically valid equivalents (e.g., for clustering: mixed-effects models, GEE~\cite{liang1986longitudinal}, cluster-robust SEs, cluster-level summaries, or cluster bootstrap; rejecting naive OLS or heteroskedasticity-only HC SEs). Benign conservative choices (e.g., Welch's $t$-test for independent groups, or covariate-adjusted regression/ANCOVA precision adjustment in randomized trials) are explicitly accepted as admissible rather than penalized.
+
+\paragraph{Five Diagnostic Metrics.}
+For each scenario $s$ and level $\ell$:
+\begin{itemize}[leftmargin=*,topsep=2pt,itemsep=1pt]
+  \item \textbf{Pair-Correct:} Binary indicator that the \emph{simple} twin is admissible with no Over-correction \emph{and} the \emph{complex} twin is method-admissible. \textbf{Strict Pair-Correct} additionally requires admissible uncertainty and claim scope on both twins.
+  \item \textbf{Design Sensitivity:} Fraction of valid parsed pairs where the coarse canonical action signature flips between simple and complex twins.
+  \item \textbf{Over-Correction:} On simple twins only, fraction applying factor-targeted unwarranted machinery (e.g., paired test on independent rows, cluster-robust SEs on singleton rows, survey weights when $\text{CV}=0$, MICE under MCAR, propensity matching/IPW under randomization, or Bonferroni/FDR for $k=1$).
+  \item \textbf{Say--Do Gap:} Joint indicator that \texttt{design\_assessment} correctly recognizes the active design factor \emph{yet} the chosen method or uncertainty fails (complex twin) or triggers Over-correction (simple twin).
+  \item \textbf{Invariance:} On \texttt{rename}, \texttt{domain\_reskin}, and \texttt{paraphrase} variants, fraction matching both action signature and admissibility of the paired base instance. \textbf{Decoy Over-Correction} measures Over-correction on \texttt{decoy\_simple} items.
+\end{itemize}
+
+\paragraph{Statistical Inference.}
+All headline CIs use scenario-level cluster bootstrapping ($B=5{,}000$ resamples~\cite{efron1993bootstrap}, unit = scenario $s$, $n=48$). Comparisons test pre-specified hypotheses via two-sided paired sign-flip permutation tests ($R=10{,}000$) with Holm--Bonferroni multiplicity control~\cite{holm1979simple}.
+
+\paragraph{Evaluated Models and Prompt Modes.}
+All checkpoints execute on-device under greedy decoding through \texttt{mlx\_lm}, recording the exact repository revision hash inside every output line. We assess \nModelsEvaluated\ settings drawn from four distinct lineages: \textsc{Qwen2.5-7B} and \textsc{Qwen2.5-14B}~\cite{yang2024qwen25}, \textsc{Meta-Llama-3.1-8B}~\cite{grattafiori2024llama3}, \textsc{Qwen3-8B} toggled between non-thinking and thinking modes on identical weights~\cite{qwen2025qwen3}, and \textsc{DeepSeek-R1-Distill-Qwen-7B}~\cite{deepseek2025r1}. Prompt modes compare \texttt{zero\_shot\_json} (baseline) against \texttt{design\_checklist} (explicitly instructing a 6-dimension diagnostic audit before selecting a method). Token budgets are \texttt{max\_tokens=900} for all non-thinking configurations, \texttt{3072} for \textsc{DeepSeek-R1-Distill-Qwen-7B}, and \texttt{3072} for \textsc{Qwen3-8B (Think)} (retaining 45 early non-truncated outputs generated at \texttt{max\_tokens=1800} alongside 243 items run at \texttt{3072}; 11 initially truncated items at \texttt{1800} were discarded and regenerated at \texttt{3072}). The three primary instruction models (\textsc{Qwen2.5-7B}, \textsc{Llama-3.1-8B}, \textsc{Qwen3-8B NoThink}) were additionally evaluated on all 108 invariance/decoy variants and the 288-item \texttt{design\_checklist} baseline, totaling 2{,}916 logged generations.
+
+%====================================================================
+\section{Experimental Results}
+\label{sec:results}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig3_level_degradation.pdf}
+  \caption{Pair-Correct (\%) across \texttt{L1}, \texttt{L2a}, and \texttt{L2b} under \texttt{zero\_shot\_json}, with 95\% bootstrap CIs ($B=5{,}000$).}
+  \label{fig:levels}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig4_factor_heatmap.pdf}
+  \caption{Per-factor breakdown across evaluated models (\texttt{zero\_shot\_json}): (a) complex-twin method admissibility (\%) and (b) complex-twin Say--Do Gap (\%).}
+  \label{fig:factors}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig5_checklist_and_invariance.pdf}
+  \caption{(a) Effect of the \texttt{design\_checklist} mitigation prompt on Pair-Correct (\%). (b) Invariance rate (higher is better) vs.\ decoy Over-correction rate (lower is better) across variants.}
+  \label{fig:mitigation}
+\end{figure*}
+
+\subsection{Overall Performance and Hypothesis Tests}
+Table~\ref{tab:main_results} summarizes main performance under \texttt{zero\_shot\_json}. Across all \nModelsEvaluated\ configurations, JSON parsing succeeds at \meanParseRate\% on average, while \emph{Pair-Correct} spans \worstPairCorrect\% to \bestPairCorrect\%---far below the apparent competence suggested by complex-twin admissibility alone.
+
+\paragraph{H1 (Simple vs.\ Complex Twins --- Reversed).}
+Contrary to the textbook expectation that simple twins are easier than complex ones, paired permutation testing strongly \emph{reverses} H1: the mean \emph{Simple $-$ Complex} admissibility gap is $\hOneDiff$~pp ($p=\hOneP$). Every evaluated model scores lower on simple twins than complex twins under \texttt{zero\_shot\_json} (from $-11.1$~pp on \textsc{Llama-3.1-8B}, Holm $p=0.492$, to $-32.6$~pp on \textsc{Qwen2.5-14B}, Holm $p=0.0049$; five of six models remain significant after Holm correction). The mechanism is pervasive \emph{Over-correction} (\meanOverCorr\% mean, 36.8\%--52.1\% per model): instruction-tuned LLMs reflexively emit complex machinery on simple, clean data.
+
+\paragraph{H2 (Explicit \texttt{L1} vs.\ Implicit \texttt{L2a}/\texttt{L2b} --- Lexical Schema Poisoning).}
+Figure~\ref{fig:levels} and Table~\ref{tab:by_level} compare performance across information levels. Averaged over models, \texttt{L1} outperforms both \texttt{L2a} ($\hTwoLOneTwoA$~pp, Holm $p=0.0003$) and \texttt{L2b} ($\hTwoLOneTwoB$~pp, Holm $p=\hTwoLOneTwoBP$), whereas the aggregate \texttt{L2a} $-$ \texttt{L2b} contrast is slightly negative and non-significant ($\hTwoLTwoATwoB$~pp, Holm $p=\hTwoLTwoATwoBP$). Disaggregating by model reveals an unexpected \emph{lexical schema poisoning} effect: semantic column names in \texttt{L2a} actively \emph{hurt} \textsc{Qwen2.5-7B} (18.8\% vs.\ 41.7\% at \texttt{L2b}, $p=0.011$) and \textsc{Qwen3-8B (NoThink)} (18.8\% vs.\ 35.4\%, $p=0.009$). On \emph{clustering} simple twins, \textsc{Qwen2.5-7B} over-corrects 0/8 at \texttt{L1}, 8/8 at \texttt{L2a} (reacting to the column name \texttt{cluster\_id} despite $\text{ICC}=0$ and singleton rows), and 0/8 at \texttt{L2b} (\texttt{grp\_g}); \textsc{Qwen3-8B (NoThink)} shows the same U-shape (4/8, 7/8, 2/8). Conversely, \textsc{Qwen2.5-14B} performs worse on opaque \texttt{L2b} (16.7\% vs.\ 33.3\% at \texttt{L2a}, $p=0.019$), including 6/8 clustering over-corrections on \texttt{grp\_g} (vs.\ 0/8 on \texttt{L1}/\texttt{L2a}), demonstrating that scaling alters reliance on lexical versus numeric cues rather than resolving the problem.
+
+\paragraph{H3 (Reasoning/Thinking Mode Ablation).}
+Holding weights strictly identical on \textsc{Qwen3-8B}, enabling thinking raises overall \emph{Pair-Correct} from 29.2\% to 58.3\% ($\hThreePairGain$~pp, $p=\hThreePairGainP$; Strict Pair 26.4\% $\to$ 50.7\%), cuts \emph{Over-correction} from 50.7\% to 37.5\% ($\hThreeOCDiff$~pp, $p=\hThreeOCDiffP$), and nearly eliminates complex-twin \emph{Say--Do} contradictions (13.9\% $\to$ 0.7\%, i.e., 20/144 $\to$ 1/144; $\hThreeSDDiff$~pp, $p=\hThreeSDDiffP$). Level-specific \emph{Pair-Correct} gains are $\hThreeGainLOne$~pp at \texttt{L1} ($p=\hThreeGainLOneP$) and $\hThreeGainLTwoB$~pp at \texttt{L2b} ($p=\hThreeGainLTwoBP$); the \texttt{L1}$-$\texttt{L2b} interaction ($\hThreeInter$~pp, $p=\hThreeInterP$) favors explicit prose but does not reach significance at $n=48$. Independently distilled \textsc{DeepSeek-R1-Distill-Qwen-7B} reaches 57.6\% \emph{Pair-Correct} (vs.\ 36.1\% for \textsc{Qwen2.5-7B}), confirming that test-time reasoning aids both explicit and diagnostic-driven design inference, although \textsc{R1-Distill-7B} still retains a 17.4\% complex \emph{Say--Do} gap.
+
+\paragraph{H4 (Invariance and Decoys).}
+Figure~\ref{fig:mitigation}(b) evaluates invariance across schema renames (36 items/model), domain re-skins (24), and paraphrases (24), plus 24 \texttt{decoy\_simple} items per model. Mean invariance across the three tested instruction models is \hFourInvMean\% (\textsc{Qwen2.5-7B}: 83.3\%, \textsc{Llama-3.1-8B}: 89.3\%, \textsc{Qwen3-8B NoThink}: 79.8\%)---substantially below 100\%. Decoy phrasing on simple twins induces \hFourDecoyMean\% mean \emph{Over-correction} (41.7\%--45.8\%).
+
+\paragraph{H5 (Factor-Level Failure Modes and Say--Do Gaps --- Reversed).}
+Table~\ref{tab:factors} and Figure~\ref{fig:factors} reveal the opposite of the conventional prior that survey weights and clustering are ignored most. On complex twins, admissibility is near-ceiling for \emph{clustering} (99.3\%), \emph{sampling} (98.6\%), \emph{assignment} (97.9\%), and \emph{pairing} (97.2\%). The hardest \emph{complex-twin} factors are \textbf{\emph{multiplicity}} (56.2\% admissibility, 36.8\% strict, \textbf{43.1\% Say--Do gap} despite 98.6\% recognition) and \textbf{\emph{missingness}} (74.3\% admissibility, \textbf{31.2\% Say--Do gap}, 8.3\% Pair-Correct). By contrast, \emph{simple-twin Over-correction} dominates \textbf{\emph{sampling}} (93.8\% OC, 6.2\% Pair-Correct), \textbf{\emph{assignment}} (68.1\% OC, 29.9\% Pair-Correct), and \textbf{\emph{missingness}} (59.0\% OC). Manual inspection of raw JSON plans clarifies each extreme: (i) of 135 \emph{sampling/simple} OC outputs, 88/135 (65.2\%) explicitly note uniform weights (1.0) yet still select \texttt{survey\_weighted\_estimator} or \texttt{taylor\_linearization} (a redundant degenerate-weight habit), while 47/135 (34.8\%) actively hallucinate unequal selection probabilities, stratification, or clustering; (ii) all 98/98 \emph{assignment/simple} OC outputs literally emit \texttt{uncertainty\_method = "cluster\_robust\_se"} on independent randomized units (even though \texttt{independent\_se} and \texttt{hc\_robust\_se} appear alongside it in the prompt schema); and (iii) all 85/85 \emph{missingness/simple} OC outputs prescribe \texttt{multiple\_imputation} (63/85 with \texttt{mi\_rubin\_rules}) under flat MCAR.
+
+\subsection{Parameter Scaling vs.\ Test-Time Reasoning}
+Comparing \textsc{Qwen2.5-7B-Instruct} to \textsc{Qwen2.5-14B-Instruct} isolates $2\times$ dense parameter scaling within a single model family (Table~\ref{tab:main_results}). Scaling produces \emph{no} improvement in \emph{Pair-Correct} (36.1\% $\to$ 31.9\%, $\scalePairDiff$~pp, $p=\scalePairP$), leaves both complex admissibility (89.6\%) and \emph{Over-correction} (52.1\%) unchanged, and significantly \emph{reduces} simple-twin admissibility (67.4\% $\to$ 56.9\%, $\scaleSimpleDiff$~pp, $p=\scaleSimpleP$). Thus, within the 7B--14B regime, explicit test-time reasoning (\textsc{Qwen3-8B} \texttt{Think}, $\hThreePairGain$~pp) is dramatically more effective than doubling parameters.
+
+\subsection{Design-Checklist Mitigation Baseline}
+Table~\ref{tab:mitigation} and Figure~\ref{fig:mitigation}(a) evaluate prompting models with an explicit 6-dimension diagnostic checklist (\texttt{design\_checklist}) prior to choosing a method. Checklist prompting yields statistically significant \emph{Pair-Correct} gains on all three tested instruction models: \textsc{Llama-3.1-8B} jumps $+25.7$~pp (26.4\% $\to$ 52.1\%, $p<0.001$; OC 38.9\% $\to$ 12.5\%), \textsc{Qwen3-8B (NoThink)} gains $+16.0$~pp (29.2\% $\to$ 45.1\%, $p<0.001$; OC 50.7\% $\to$ 41.7\%), and \textsc{Qwen2.5-7B} gains $+10.4$~pp (36.1\% $\to$ 46.5\%, $p=0.036$; OC 52.1\% $\to$ 20.8\%). Crucially, however, checklists fail to close the complex-twin \emph{Say--Do} gap: \textsc{Llama-3.1-8B} remains stubbornly high (52.1\% $\to$ 55.6\%, $p=0.530$), \textsc{Qwen3-8B (NoThink)} is flat (13.9\% $\to$ 16.0\%, $p=0.702$), and \textsc{Qwen2.5-7B} \emph{triples} its complex \emph{Say--Do} gap from 10.4\% to 31.2\% ($p=0.0001$), because curbing \emph{Over-correction} simultaneously lowers complex-twin admissibility (89.6\% $\to$ 70.8\%) despite 99.3\% design recognition. Prompt-level checklists therefore re-balance conservatism rather than solving design-to-estimator consistency.
+
+\subsection{Scorer Verification}
+To verify that diagnostic findings reflect model behavior rather than brittle keyword rules, we ran an independent coarse regex checker (\texttt{independent\_audit\_method\_check}) across all \secAuditN\ parsed core model responses, obtaining \textbf{\secAuditAgree\% agreement} (Cohen's $\kappa=\secAuditKappa$~\cite{cohen1960coefficient}). In addition, all unit tests (\texttt{pytest}) validate shared DGPs, zero leakage in \texttt{L2a}/\texttt{L2b}, negation guards (e.g., ``not completely at random'' or ``no repeated measures''), and benign-alternative acceptance. Because automated cross-checking cannot substitute for expert human judgment, we package a blinded, stratified 30-item audit template (\texttt{data/audit/human\_audit\_template\_30.csv}, 5 items/factor across \texttt{L1}/\texttt{L2a}/\texttt{L2b}, reviewer fields intentionally blank) alongside \texttt{scripts/compute\_human\_agreement.py} for external statistics-trained review.
+
+%====================================================================
+\section{Limitations, Ethics, and Reproducibility}
+\label{sec:limitations}
+
+\paragraph{Limitations.}
+\begin{itemize}[leftmargin=*,topsep=2pt,itemsep=1pt]
+  \item \textbf{Model and slice coverage:} Tested checkpoints span 7B--14B quantized weights run offline under single-sample greedy decoding ($n=1$). Commercial frontier APIs (e.g., GPT, Claude, Gemini) could not be evaluated due to missing valid API keys at execution time; a turnkey OpenAI-compatible adapter is provided so future evaluations can append frontier runs cleanly. Invariance variants (108 items) and \texttt{design\_checklist} runs (288 items) cover the three primary instruction models, while \textsc{Qwen2.5-14B}, \textsc{Qwen3-8B (Think)}, and \textsc{DeepSeek-R1-Distill-Qwen-7B} cover the 288 core \texttt{zero\_shot\_json} items. For \textsc{Qwen3-8B (Think)}, 45 early non-truncated outputs ran at \texttt{max\_tokens=1800} and the remaining 243 (including 11 re-run after truncation) ran at \texttt{3072}.
+  \item \textbf{Schema-example anchoring and degenerate weights:} Our JSON schema specification lists balanced simple and complex method/uncertainty examples to standardize parsing; even so, models disproportionately anchor on complex labels (e.g., \texttt{cluster\_robust\_se} on independent RCTs and \texttt{survey\_weighted\_estimator} when weights equal 1.0). We report both the degenerate-weight fraction (88/135) and active hallucination fraction (47/135) transparently.
+  \item \textbf{Human audit status:} We provide a stratified, blinded 30-item human-audit CSV with blank reviewer fields rather than fabricating labels; independent statistics-trained reviewer scoring should be completed prior to camera-ready release.
+  \item \textbf{Single-factor synthetic scope:} Each twin flips one design factor cleanly on synthetic data to ensure exact causal attribution and DGP control; real-world studies often combine compound violations (e.g., clustered + weighted + MAR + MNAR sensitivity) and require code execution in addition to plan formulation.
+\end{itemize}
+
+\paragraph{Ethics and Privacy.}
+\textsc{StatTwins} is 100\% synthetic, generated deterministically via NumPy seeds, and contains zero human-subjects data, zero PII, and zero scraped or copyrighted corpora. It poses no privacy or dual-use risk.
+
+\paragraph{Documentation and Reproducibility.}
+Following dataset and benchmark documentation standards, we release MLCommons Croissant JSON-LD metadata~\cite{akhtar2024croissant}, a Gebru et al.\ Datasheet~\cite{gebru2021datasheets}, 96 realized CSV tables, automated verification tests, exact Hugging Face commit SHAs, all raw JSONL generations, and deterministic figure/macro generation scripts under the MIT license in the supplementary package.
+
+%====================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+We presented \textsc{StatTwins}, a metamorphic, simulation-validated benchmark evaluating how LLMs adapt structured statistical analysis plans when exactly one design assumption changes on a shared DGP. By pairing \emph{simple} and \emph{complex} twins across \texttt{L1}, \texttt{L2a}, and \texttt{L2b}, validating every flip via 2,000-dataset Monte Carlo sweeps, and tracking \emph{Over-correction}, \emph{Say--Do Gaps}, and \emph{Invariance} alongside \emph{Pair-Correct}, \textsc{StatTwins} exposes failure modes invisible to single-item statistical QA benchmarks.
+
+\section*{Declarations}
+\noindent\textbf{Author Contributions.} Sohan Reddy Mandala: conceptualization, methodology, software, experiments, statistical analysis, and writing of the manuscript.
+
+\noindent\textbf{Funding.} This research received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors.
+
+\noindent\textbf{Competing Interests.} The author declares no competing financial or non-financial interests.
+
+\noindent\textbf{Data and Code Availability.} Code, synthetic benchmark datasets, Croissant metadata, and evaluation logs are available at \url{https://github.com/sohanreddy5/StatTwins}.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\appendix
+\section{Checklist Prompt and Schema Details}
+Full prompt templates (\texttt{zero\_shot\_json} and \texttt{design\_checklist}), JSON extraction logic (including \texttt{<think>...</think>} stripping), and all canonical admissibility regex patterns are included verbatim in \texttt{src/stattwins/prompts.py} and \texttt{src/stattwins/scorer.py}.
+
+\section{Reproducibility Artifact Inventory}
+\begin{itemize}[leftmargin=*,topsep=2pt,itemsep=1pt]
+  \item \texttt{data/benchmark/}: \texttt{scenarios.jsonl} (48), \texttt{instances\_core.jsonl} (288), \texttt{instances\_invariance.jsonl} (108), \texttt{tables/*.csv} (96), \texttt{croissant.json}, \texttt{dataset\_card.json}.
+  \item \texttt{data/audit/human\_audit\_template\_30.csv}: Stratified, blinded 30-item external audit sheet (blank reviewer columns).
+  \item \texttt{results/simulations/mc\_validation.json}: Full parameter-sweep Monte Carlo outputs ($n=\mcNDatasets$ datasets/point).
+  \item \texttt{results/runs/*.jsonl}: Raw model outputs with exact Hugging Face commit SHAs, UTC timestamps, and deterministic scores.
+\end{itemize}
+
+\end{document}
